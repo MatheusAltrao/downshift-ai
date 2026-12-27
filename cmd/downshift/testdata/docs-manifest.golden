@@ -1411,7 +1411,7 @@
       "CanShowChildLine": false,
       "CanReturnNote": false,
       "SessionEnv": "",
-      "ShellEnvIsThread": false,
+      "ShellEnvIsThread": true,
       "ShellEnv": "OPENCODE_SESSION_ID",
       "ShellCallEnv": "",
       "MCPClientNames": null,
