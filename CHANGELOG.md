@@ -9,6 +9,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- **`setup` prints far less**: files already up to date are one line per harness, and so are new and updated files. With `--yes`, or after the wizard showed the changes, the diffs are not printed again; `--dry-run` still prints all of them. A first `setup --yes` for Claude Code and Codex went from about 7,000 lines to under 50.
+- **`setup` says when T3 Code is already covered**: it runs Claude Code and Codex with the hooks they already have, so it needs no setup of its own.
+
 ## [0.47.0] - 2026-12-27
 
 ### Changed
