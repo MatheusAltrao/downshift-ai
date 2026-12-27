@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- **`report` is short by default**: the plain report prints the summary, the next steps and the savings per harness. `report --full` prints every section, as before; `--json` and the report screen in a terminal did not change.
+
 ## [0.47.0] - 2026-12-27
 
 ### Changed
