@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- **`doctor` shows what needs attention first**: warnings and failures with their fix, then one line per harness with how many checks passed. `doctor --verbose` prints every check, as before; `--harness NAME`, `--quiet` and `--json` did not change.
+
 ## [0.47.0] - 2026-12-27
 
 ### Changed
