@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Security
+
+- **A private key cut or joined to another block stays out of the output store**: a key whose `BEGIN` shared a line with the previous `END` (`cat cert key` with no final newline), or whose `BEGIN` was not in the output (`tail key.pem`), had its body stored in clear.
+
 ### Fixed
 
 - **`DOWNSHIFT_CCR=0` keeps nothing, whatever else is set**: `DOWNSHIFT_CCR_FAILURES=1` won over it, so failed runs were still stored after the store had been turned off.
