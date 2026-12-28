@@ -188,7 +188,9 @@ A non-zero exit normally never reaches your function: `CompressExit` keeps that 
    `docs/reference/harness-matrix.md`.
 2. Run `make bench-baseline` and `make bench`, commit the files they rewrite, and state the
    reason for the new baseline row in the PR and in `CHANGELOG.md`.
-3. Run `make check`.
+3. Run `go test ./internal/docscheck`: it names every page that quotes the old benchmark figures.
+   Update them.
+4. Run `make check`.
 
 ---
 
