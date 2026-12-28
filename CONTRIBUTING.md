@@ -148,6 +148,9 @@ func compressMytool(input []byte) ([]byte, bool, string) {
 	if len(m) != 1 || string(m[0][1]) != strconv.Itoa(len(reMytoolOK.FindAll(input, -1))) {
 		return input, false, "mytool_counts_disagree_preserved"
 	}
+	if !bytes.HasSuffix(bytes.TrimRight(input, "\n"), m[0][0]) {
+		return input, false, "mytool_summary_not_last_preserved"
+	}
 	out := fmt.Sprintf("Mytool: PASS (%s passed in %s)\n", m[0][1], m[0][2])
 	if len(out) >= len(input) {
 		return input, false, "no_compression_gain"
