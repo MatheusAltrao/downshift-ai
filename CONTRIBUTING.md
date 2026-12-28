@@ -91,9 +91,11 @@ In `internal/execwrap`:
 1. Declare the family next to similar tools, for example in `policy_tooling_families.go`:
    `FamilyMytool Family = "mytool"`.
 2. Return it from the routing function of that group, for example `buildSystemFamily` in
-   `policy_tooling_build.go`.
-3. Refuse the flags that write files, run scripts, publish or keep running: add them to
-   `refusedFlags` in `policy_refusals.go`.
+   `policy_tooling_build.go`. If the tool has subcommands, accept only the ones that read, build
+   or test, never the program name alone.
+3. Refuse the flags that write files, run scripts, load plugins, publish, use credentials or keep
+   running: add them to `refusedFlags` in `policy_refusals.go`. It matches exact names (`-o`,
+   `--output`, `--output=x`), not a glued value (`-ox`), so handle that form if the tool accepts it.
 4. Map the family to its format in `expected_format.go`:
    `FamilyMytool: {compressor.FormatMytool},`.
 
@@ -112,6 +114,7 @@ package compressor
 import (
 	"bytes"
 	"fmt"
+	"strconv"
 
 	"github.com/tiagovilasboas/downshift-ai/internal/lazyre"
 )
@@ -119,6 +122,7 @@ import (
 var (
 	reMytoolPass = lazyre.New(`(?m)^(\d+) checks passed in (\d+(?:\.\d+)?s)$`)
 	reMytoolFail = lazyre.New(`(?m)^(?:not ok \d+|\d+ checks? failed)`)
+	reMytoolOK   = lazyre.New(`(?m)^ok \d+ - `)
 	// reMytoolLine matches every line a clean run may print.
 	reMytoolLine = lazyre.New(`^(?:|Running \d+ checks|ok \d+ - [\w./-]+|\d+ checks passed in \d+(?:\.\d+)?s)$`)
 )
@@ -133,16 +137,21 @@ func compressMytool(input []byte) ([]byte, bool, string) {
 	if reMytoolFail.Match(input) || linesHaveDangerWord(input, reMytoolPass) {
 		return input, false, "mytool_failure_or_danger_preserved"
 	}
+	if !bytes.HasSuffix(input, []byte("\n")) {
+		return input, false, "mytool_incomplete_preserved"
+	}
 	for _, line := range bytes.Split(input, []byte("\n")) {
 		if !reMytoolLine.Match(line) {
 			return input, false, "mytool_unrecognized_line_preserved"
 		}
 	}
-	m := reMytoolPass.FindSubmatch(input)
-	if m == nil {
-		return input, false, "mytool_summary_missing"
+	// One summary, and it counts every line above it: two runs in one output or
+	// a run with missing lines stay whole.
+	m := reMytoolPass.FindAllSubmatch(input, -1)
+	if len(m) != 1 || string(m[0][1]) != strconv.Itoa(len(reMytoolOK.FindAll(input, -1))) {
+		return input, false, "mytool_counts_disagree_preserved"
 	}
-	out := fmt.Sprintf("Mytool: PASS (%s passed in %s)\n", m[1], m[2])
+	out := fmt.Sprintf("Mytool: PASS (%s passed in %s)\n", m[0][1], m[0][2])
 	if len(out) >= len(input) {
 		return input, false, "no_compression_gain"
 	}
@@ -163,7 +172,7 @@ A non-zero exit normally never reaches your function: `CompressExit` keeps that 
 ### Step 4: Add fixtures and tests
 
 1. Save real output in `internal/compressor/testdata/corpus/`: at least one clean run and one
-   failing run, with no private paths, names or tokens.
+   failing run. Remove private paths, names, hosts, emails, credentials in URLs and tokens first.
 2. List both in `internal/compressor/testdata/corpus/MANIFEST`. `clean` must get shorter;
    `preserve` must come back byte for byte. The conformance suite reads this file:
 
@@ -173,12 +182,13 @@ A non-zero exit normally never reaches your function: `CompressExit` keeps that 
    ```
 
 3. For a test runner or build tool, add the format to `runnerFormats` in
-   `runner_failure_guard_test.go`, so its failing fixture cannot be removed.
+   `runner_failure_guard_test.go`, so its failing fixture cannot be removed. Add the family's
+   formats to `expectedFormatLists` in `detect_expected_corpus_test.go` too.
 4. Add an entry to `invariants` in `lossless_invariant_checks_test.go`: it states what the short
    form must keep, such as `runnerInvariant` for the number of passed tests.
 5. Write `internal/compressor/mytool_test.go`: call
    `CompressExit(input, ModeSafe, 0)` and check `Applied`, `Format` and the exact `Output`; then
-   check that a failure, an unknown line and truncated output stay unchanged.
+   check that a failure, an unknown line, truncated output and two runs in one output stay unchanged.
 6. In `internal/execwrap`, add accepted and refused commands to `policy_refusals_test.go` and a
    row to `run_wired_test.go`.
 
