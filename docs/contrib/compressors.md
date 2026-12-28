@@ -16,6 +16,6 @@ Add a compressor when:
 # Build with your changes
 make build
 
-# Test compression
-echo "your test output" | ./downshift context compress
+# Test compression of a clean run (without --exit 0 the text comes back unchanged)
+./downshift context compress --exit 0 < your-output.txt
 ```
