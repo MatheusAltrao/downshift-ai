@@ -101,6 +101,10 @@ func TestCursorCLIVerifiesGenericAgent(t *testing.T) {
 			}
 			cursorScript(t, dir, "agent", body)
 			t.Setenv("PATH", dir)
+			// installedCLI also looks under the home directory; a cursor-agent
+			// installed there would be run instead of the script.
+			t.Setenv("HOME", dir)
+			t.Setenv("USERPROFILE", dir)
 			old := trustedBinaryFn
 			trustedBinaryFn = func(string) bool { return true } // the fake lives in a temp dir
 			defer func() { trustedBinaryFn = old }()
