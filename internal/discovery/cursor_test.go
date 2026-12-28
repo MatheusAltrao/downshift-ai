@@ -126,6 +126,8 @@ func TestCursorCLIDoesNotRunAnUntrustedAgent(t *testing.T) {
 	marker := filepath.Join(dir, "ran")
 	cursorScript(t, dir, "agent", "touch "+marker+"\necho 'Usage: agent models'\n")
 	t.Setenv("PATH", dir)
+	t.Setenv("HOME", dir) // no cursor-agent installed on this machine
+	t.Setenv("USERPROFILE", dir)
 	if _, err := (CursorCLI{}).Discover(context.Background()); err == nil {
 		t.Fatal("an agent in a temp directory was accepted")
 	}
