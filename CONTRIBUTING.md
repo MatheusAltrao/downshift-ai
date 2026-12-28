@@ -137,9 +137,6 @@ func compressMytool(input []byte) ([]byte, bool, string) {
 	if reMytoolFail.Match(input) || linesHaveDangerWord(input, reMytoolPass) {
 		return input, false, "mytool_failure_or_danger_preserved"
 	}
-	if !bytes.HasSuffix(input, []byte("\n")) {
-		return input, false, "mytool_incomplete_preserved"
-	}
 	for _, line := range bytes.Split(input, []byte("\n")) {
 		if !reMytoolLine.Match(line) {
 			return input, false, "mytool_unrecognized_line_preserved"
